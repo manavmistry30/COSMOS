@@ -13,7 +13,7 @@ import pydeck as pdk
 import streamlit as st
 
 from common import ApiError, get_json as _get_json, location_input
-from theme import eyebrow, facts_html
+from theme import aurora_hero, eyebrow, facts_html
 
 SWPC = "https://services.swpc.noaa.gov"
 KP_URL = SWPC + "/products/noaa-planetary-k-index-forecast.json"      # observed + estimated + 3-day predicted, 3-hourly
@@ -478,6 +478,11 @@ def main() -> None:
     st.set_page_config(page_title="Space Weather", page_icon="🌌", layout="wide")
     eyebrow("Live from NOAA SWPC")
     st.title("Space Weather & Aurora")
+    try:
+        kp_hero = get_kp_now()
+    except ApiError:
+        kp_hero = None
+    aurora_hero(kp_hero, kp_level(kp_hero) if kp_hero is not None else "")
     render_intro()
     cols = st.columns([1, 1, 4])
     live = cols[0].toggle("Live updates", value=True, help="Refresh the readings every minute.")
