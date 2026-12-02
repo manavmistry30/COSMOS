@@ -196,11 +196,156 @@ hr { border-color: var(--line) !important; }
 }
 """
 
-STILL = """
-.stApp::before, .stApp::after { animation: none !important; }
+MOTION_CSS = """
+/* ============ motion: entrances, shimmer, shooting stars ============ */
+@keyframes rise   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes shine  { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes pulse  { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 90, 0.7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(255, 90, 90, 0); } }
+@keyframes blink  { 50% { opacity: 0.35; } }
+
+h1 {
+  background: linear-gradient(100deg, #ffffff 0%, #ffffff 42%, #a9c9ff 50%, #ffffff 58%, #ffffff 100%);
+  background-size: 260% 100%; -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; animation: rise 0.7s ease both, shine 9s linear 1s infinite;
+}
+.eyebrow { animation: rise 0.6s ease both; display: flex; align-items: center; gap: 0.6rem; }
+.eyebrow::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px var(--accent); animation: blink 2.4s ease-in-out infinite;
+}
+
+[data-testid="stMetric"], [class*="st-key-card"], [data-testid="stDeckGlJsonChart"],
+[data-testid="stExpander"], [data-testid="stImage"], [data-testid="stVegaLiteChart"], .hero {
+  animation: rise 0.7s cubic-bezier(.2, .7, .2, 1) both;
+}
+[data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"], [data-testid="stColumn"]:nth-child(2) [class*="st-key-card"] { animation-delay: 0.07s; }
+[data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"], [data-testid="stColumn"]:nth-child(3) [class*="st-key-card"] { animation-delay: 0.14s; }
+[data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"], [data-testid="stColumn"]:nth-child(4) [class*="st-key-card"] { animation-delay: 0.21s; }
+[data-testid="stColumn"]:nth-child(5) [data-testid="stMetric"] { animation-delay: 0.28s; }
+
+/* a soft light sweep across metric tiles on hover */
+[data-testid="stMetric"] { position: relative; overflow: hidden; }
+[data-testid="stMetric"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(160, 200, 255, 0.10) 50%, transparent 70%);
+  transition: transform 0.9s ease;
+}
+[data-testid="stMetric"]:hover::after { transform: translateX(120%); }
+
+.shoot {
+  position: fixed; z-index: 0; height: 1.5px; width: 150px; border-radius: 2px; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(200, 225, 255, 0.9));
+  filter: drop-shadow(0 0 4px rgba(170, 205, 255, 0.9));
+}
+.shoot.s1 { top: 12vh; left: 8vw;  animation: shoot 13s ease-in 4s infinite; }
+.shoot.s2 { top: 30vh; left: 55vw; animation: shoot 17s ease-in 11s infinite; }
+@keyframes shoot {
+  0%   { opacity: 0; transform: rotate(24deg) translateX(0); }
+  1%   { opacity: 1; }
+  6%   { opacity: 0; transform: rotate(24deg) translateX(520px); }
+  100% { opacity: 0; transform: rotate(24deg) translateX(520px); }
+}
+
+/* ============ hero banners ============ */
+.hero {
+  position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 20px;
+  margin: 0.3rem 0 1.4rem; min-height: 250px; display: flex; align-items: center; flex-wrap: wrap;
+}
+.hero-copy { position: relative; z-index: 3; flex: 1 1 320px; padding: 1.8rem 2rem; }
+.hero-copy h3 { margin: 0.8rem 0 0.4rem !important; padding: 0 !important; }
+.hero-copy p { color: #c9d3e3; margin: 0; max-width: 34rem; line-height: 1.55; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.hero-chips span {
+  font: 500 0.78rem/1 var(--body); color: #dfe8f7; padding: 0.45rem 0.7rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+}
+.live-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem; font: 600 0.7rem/1 var(--body); letter-spacing: 0.2em;
+  color: #ffd9d9; padding: 0.4rem 0.7rem; border-radius: 999px; background: rgba(255, 70, 70, 0.12);
+  border: 1px solid rgba(255, 90, 90, 0.35);
+}
+.live-pill i { width: 7px; height: 7px; border-radius: 50%; background: #ff5a5a; animation: pulse 1.8s ease-out infinite; }
+
+/* ---- ISS: a turning Earth with the station on a tilted orbit ---- */
+.hero-iss { background: radial-gradient(600px 300px at 78% 50%, rgba(70, 120, 255, 0.16), transparent 70%), rgba(6, 10, 20, 0.78); }
+.orbit-scene { flex: 0 0 320px; height: 280px; display: flex; align-items: center; justify-content: center; perspective: 900px; margin: 0 auto; }
+.orbit-3d { position: relative; width: 270px; height: 270px; transform-style: preserve-3d; }
+.earth {
+  position: absolute; inset: 62px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.28), transparent 42%),
+    radial-gradient(14% 18% at 20% 40%, #2f8f6b 60%, transparent 62%),
+    radial-gradient(10% 22% at 46% 62%, #3c9a6a 60%, transparent 62%),
+    radial-gradient(18% 12% at 70% 34%, #357f5c 60%, transparent 62%),
+    radial-gradient(8% 10% at 88% 70%, #46a473 60%, transparent 62%),
+    linear-gradient(#1b4fa8, #123a86);
+  background-size: 100% 100%, 200% 100%, 200% 100%, 200% 100%, 200% 100%, 100% 100%;
+  box-shadow: 0 0 0 1px rgba(160, 200, 255, 0.25), 0 0 40px rgba(90, 150, 255, 0.55), inset -26px -14px 40px rgba(0, 0, 0, 0.75);
+  animation: spin-earth 24s linear infinite;
+}
+@keyframes spin-earth { to { background-position: 0 0, -200% 0, -200% 0, -200% 0, -200% 0, 0 0; } }
+.ring { position: absolute; inset: 0; border-radius: 50%; transform-style: preserve-3d; transform: rotateZ(-20deg) rotateX(72deg);
+        border: 1px dashed rgba(150, 190, 255, 0.35); }
+.arm { position: absolute; inset: 0; transform-style: preserve-3d; animation: orbit 12s linear infinite; }
+.trail {
+  position: absolute; inset: -1px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 290deg, rgba(255, 165, 60, 0.85) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+.sat {
+  position: absolute; top: -7px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; transform: rotateX(-72deg);
+  box-shadow: 0 0 8px #fff, 0 0 18px rgba(255, 165, 60, 0.9), 0 0 34px rgba(255, 120, 60, 0.6);
+}
+@keyframes orbit { to { transform: rotate(360deg); } }
+
+/* ---- Aurora: drifting curtains of light over a dark ridge ---- */
+.hero-aurora { min-height: 290px; background: linear-gradient(180deg, #02040a 0%, #061224 70%, #0a1a2c 100%); }
+.hero-aurora .sky {
+  position: absolute; inset: 0; opacity: 0.8; animation: twinkle 5s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(1.4px 1.4px at 8% 18%, #fff 50%, transparent), radial-gradient(1px 1px at 22% 8%, #dfe9ff 50%, transparent),
+    radial-gradient(1.2px 1.2px at 37% 26%, #fff 50%, transparent), radial-gradient(1px 1px at 55% 12%, #fff 50%, transparent),
+    radial-gradient(1.6px 1.6px at 68% 30%, #e9f1ff 50%, transparent), radial-gradient(1px 1px at 81% 9%, #fff 50%, transparent),
+    radial-gradient(1.3px 1.3px at 93% 22%, #fff 50%, transparent), radial-gradient(1px 1px at 47% 40%, #fff 50%, transparent);
+}
+.curtain {
+  position: absolute; top: -25%; height: 105%; width: 60%; mix-blend-mode: screen; filter: blur(7px);
+  opacity: var(--glow, 0.8); transform-origin: 50% 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(255, 255, 255, 0.22) 9px, transparent 13px),
+    linear-gradient(180deg, transparent 0%, rgba(190, 80, 255, 0.55) 22%, rgba(60, 255, 170, 0.85) 55%, rgba(60, 255, 170, 0) 92%);
+  -webkit-mask: radial-gradient(70% 90% at 50% 40%, #000 35%, transparent 75%);
+          mask: radial-gradient(70% 90% at 50% 40%, #000 35%, transparent 75%);
+  animation: sway var(--speed, 10s) ease-in-out infinite alternate, rays 6s linear infinite;
+}
+.curtain.c1 { left: -8%; }
+.curtain.c2 { left: 26%; width: 55%; animation-delay: -3s, -2s; filter: blur(9px) hue-rotate(-25deg); }
+.curtain.c3 { left: 56%; width: 52%; animation-delay: -6s, -4s; filter: blur(8px) hue-rotate(20deg); opacity: calc(var(--glow, 0.8) * 0.8); }
+@keyframes sway {
+  0%   { transform: translateX(-5%) skewX(-14deg) scaleY(0.92); }
+  50%  { transform: translateX(3%)  skewX(6deg)   scaleY(1.08); }
+  100% { transform: translateX(7%)  skewX(14deg)  scaleY(0.98); }
+}
+@keyframes rays { to { background-position: 130px 0, 0 0; } }
+.ridge { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; z-index: 2; }
+.hero-aurora .hero-copy { align-self: flex-end; }
+.hero-aurora .hero-copy p { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9); }
+
+@media (max-width: 640px) {
+  .orbit-scene { flex-basis: 100%; height: 250px; }
+  .hero-copy { padding: 1.4rem 1.2rem; }
+}
 """
 
-FX_HTML = '<div class="fx"><div class="limb"></div></div>'
+STILL = """
+.stApp::before, .stApp::after { animation: none !important; }
+.stApp *, .stApp *::before, .stApp *::after, .shoot { animation: none !important; transition: none !important; }
+.shoot { display: none; }
+"""
+
+FX_HTML = '<div class="fx"><div class="limb"></div><span class="shoot s1"></span><span class="shoot s2"></span></div>'
 
 
 def build_css(animate: bool = True, font_import: str | None = None) -> str:
@@ -209,7 +354,7 @@ def build_css(animate: bool = True, font_import: str | None = None) -> str:
     css = (CSS.replace("__FAR__", far).replace("__NEAR__", near)
            .replace("__FAR_TILE__", str(FAR_TILE)).replace("__NEAR_TILE__", str(NEAR_TILE)))
     reduced = f"@media (prefers-reduced-motion: reduce) {{ {STILL} }}"      # respect the visitor's OS setting
-    return (font_import or FONT_IMPORT) + css + (reduced if animate else STILL)
+    return (font_import or FONT_IMPORT) + css + MOTION_CSS + (reduced if animate else STILL)
 
 
 def apply_theme(animate: bool = ANIMATE) -> None:
@@ -220,6 +365,45 @@ def apply_theme(animate: bool = ANIMATE) -> None:
 def eyebrow(text: str) -> None:
     """Small accent label above a page title."""
     st.markdown(f'<div class="eyebrow">{html.escape(text)}</div>', unsafe_allow_html=True)
+
+
+def _hero(cls: str, copy_html: str, art_html: str, style: str = "") -> None:
+    # One line, no indentation: Markdown would otherwise treat indented HTML as a code block.
+    st.markdown(f'<div class="hero {cls}"{style}>{art_html}<div class="hero-copy">{copy_html}</div></div>',
+                unsafe_allow_html=True)
+
+
+LIVE_PILL = '<span class="live-pill"><i></i>LIVE</span>'
+
+
+def iss_hero() -> None:
+    """Animated banner: a turning Earth with the ISS racing round a tilted orbit."""
+    chips = "".join(f"<span>{c}</span>" for c in ("~92 min per lap", "~28,000 km/h", "16 sunrises a day", "~420 km up"))
+    copy = (f"{LIVE_PILL}<h3>Orbiting Earth right now</h3>"
+            "<p>The International Space Station circles the planet every hour and a half. "
+            "Watch where it is, where it's heading, and whether it will pass over you.</p>"
+            f'<div class="hero-chips">{chips}</div>')
+    art = ('<div class="orbit-scene"><div class="orbit-3d"><div class="earth"></div>'
+           '<div class="ring"><div class="arm"><div class="trail"></div><div class="sat"></div></div></div>'
+           '</div></div>')
+    # the art goes after the copy so it sits on the right on wide screens
+    st.markdown(f'<div class="hero hero-iss"><div class="hero-copy">{copy}</div>{art}</div>', unsafe_allow_html=True)
+
+
+RIDGE = ('<svg class="ridge" viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="#03060c" '
+         'd="M0,120 L0,80 L80,58 L150,74 L240,34 L320,66 L410,46 L500,84 L600,42 L690,70 L790,28 L880,62 '
+         'L980,48 L1070,76 L1140,54 L1200,66 L1200,120 Z"/></svg>')
+
+
+def aurora_hero(kp: float | None, level: str = "") -> None:
+    """Animated aurora curtains. A higher Kp makes them brighter and faster."""
+    strength = 0.5 if kp is None else min(1.0, max(0.0, kp / 7))
+    glow, speed = 0.6 + 0.4 * strength, 13 - 6 * strength
+    head = f"Kp {kp:.1f} · {html.escape(level)}" if kp is not None else "The northern lights, live"
+    copy = (f"{LIVE_PILL}<h3>{head}</h3>"
+            "<p>The brighter and faster these curtains move, the more stirred-up Earth's magnetic field is right now.</p>")
+    art = f'<div class="sky"></div><div class="curtain c1"></div><div class="curtain c2"></div><div class="curtain c3"></div>{RIDGE}'
+    _hero("hero-aurora", copy, art, f' style="--glow:{glow:.2f};--speed:{speed:.1f}s"')
 
 
 def facts_html(rows: list[tuple[str, str]]) -> str:

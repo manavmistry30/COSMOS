@@ -13,7 +13,7 @@ import pydeck as pdk
 import streamlit as st
 
 from common import ApiError, fmt_latlon, get_json, location_input, md_escape, safe_url, valid_latlon
-from theme import eyebrow, facts_html
+from theme import eyebrow, facts_html, iss_hero
 
 LL2_URL = "https://ll.thespacedevs.com/2.3.0/astronauts/"
 ISS_URL = "https://api.wheretheiss.at/v1/satellites/25544"
@@ -462,6 +462,7 @@ def main() -> None:
     st.set_page_config(page_title="Space Tracker", page_icon="🛰️", layout="wide")
     eyebrow("Live telemetry")
     st.title("Live Space Tracker")
+    iss_hero()
     control_cols = st.columns([1, 1, 4])
     live = control_cols[0].toggle("Live updates", value=True, help="Refresh ISS telemetry every 10 seconds.")
     refresh = control_cols[1].button("Refresh now", help="Fetch fresh ISS telemetry and orbit-track data.")
